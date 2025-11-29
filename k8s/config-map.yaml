@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: formulario-backend-config
+  namespace: cristianjunnior-cast-dev
+data:
+  DATABASE_URL: "postgresql://admin:admin@postgresql-form:5432/formulario"
+
+#oc set env deployment/formulario-backend-git --from=configmap/formulario-backend-config --overwrite

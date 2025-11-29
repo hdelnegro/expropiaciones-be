@@ -1,0 +1,13 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// oc port-forward svc/postgresql-form 15432:5432 
+
+/*
+Eliminar y volver a cargar base de datos 
+# eliminar migrations
+# npx prisma migrate reset
+# npx prisma migrate dev --name add_unidad_division_relation - para agregar nombre a la modificacion
+npx prisma db seed
+*/
+// para correr prisma - npx prisma migrate dev --name init
+

@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sqlserver-form
+  namespace:  cristianjunnior-cast-dev
+  labels:
+    app: sqlserver-form
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sqlserver-form
+  template:
+    metadata:
+      labels:
+        app: sqlserver-form
+    spec:
+      securityContext:
+        fsGroup: 10001
+      containers:
+      - name: sqlserver-form
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        ports:
+        - containerPort: 1433
+          name: sqlserver-form
+        env:
+        - name: ACCEPT_EULA
+          value: "Y"
+        - name: MSSQL_SA_PASSWORD
+          value: "Admin@123"
+        - name: MSSQL_PID
+          value: "Developer"
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 10001
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: sqlserver-data
+          mountPath: /var/opt/mssql
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "500m"
+          limits:
+            memory: "4Gi"
+            cpu: "2000m"
+      volumes:
+      - name: sqlserver-data
+        persistentVolumeClaim:
+          claimName: sqlserver-form-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sqlserver-form
+  namespace:  cristianjunnior-cast-dev
+  labels:
+    app: sqlserver-form
+spec:
+  type: ClusterIP
+  ports:
+  - port: 1433
+    targetPort: 1433
+    protocol: TCP
+    name: sqlserver-form
+  selector:
+    app: sqlserver-form
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sqlserver-form-pvc
+  namespace:  cristianjunnior-cast-dev
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+

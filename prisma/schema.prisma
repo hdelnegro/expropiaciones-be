@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model usuarios {
+  id                         Int                   @id @default(autoincrement())
+  nombre_completo            String?               @db.VarChar(100)
+  correo_electronico         String?               @unique @db.VarChar(100)
+  password                   String?               @db.VarChar(255)
+  rol_id                     Int
+  activo                     Boolean               @default(true)
+  created_at                 DateTime              @default(now())
+  rol                        roles                 @relation(fields: [rol_id], references: [id])
+}
+
+
+model roles {
+  id               Int                @id @default(autoincrement())
+  nombre           String             @db.VarChar(50)
+  descripcion      String?
+  eliminado        Boolean            @default(false)
+  usuarios         usuarios[]
+  formularios      rol_formularios[]
+}
+
+
+model formularios {
+  id                Int                @id @default(autoincrement())
+  titulo            String             @db.VarChar(200)
+  descripcion       String?
+  titulo_id         String?
+  created_at        DateTime           @default(now())
+  updated_at        DateTime           @default(now()) @updatedAt
+  roles             rol_formularios[]
+}
+
+model rol_formularios {
+  id                Int      @id @default(autoincrement())
+  rol_id            Int
+  formulario_id     Int
+  tipo_acceso       String   @db.VarChar(20)  // "lectura" o "escritura"
+  activo            Boolean  @default(true)
+  created_at        DateTime @default(now())
+  updated_at        DateTime @default(now()) @updatedAt
+  
+  rol               roles       @relation(fields: [rol_id], references: [id], onDelete: Cascade)
+  formulario        formularios @relation(fields: [formulario_id], references: [id], onDelete: Cascade)
+
+  @@unique([rol_id, formulario_id])
+  @@index([rol_id])
+  @@index([formulario_id])
+  @@index([tipo_acceso])
+}
+
